@@ -1,9 +1,11 @@
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import json
+import logging
 
 from ai.orchestration.orchestrator import ChatOrchestrator
 
+logger = logging.getLogger(__name__)
 orchestrator = ChatOrchestrator()
 
 def health(request):
@@ -45,8 +47,10 @@ def chat(request):
             "response": answer,
         })
 
-    except Exception as exc:
+    except Exception:
+        logger.exception("Chat request failed.")
+
         return JsonResponse(
-            {"error": str(exc)},
+            {"error": "Unable to generate a response at the moment."},
             status=502,
         )
