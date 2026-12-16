@@ -18,9 +18,7 @@ function App() {
     try {
       const data = await sendMessage("web-user", message);
 
-      const text = data.responses
-        .map((item) => item.text)
-        .join("\n");
+      const text = data.response;
 
       setResponse(text);
       setMessage("");
