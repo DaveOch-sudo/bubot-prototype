@@ -52,3 +52,58 @@ class PDFExtractor:
         )
 
         return combined_text, blocks
+
+
+    def extract_page(self, pdf_page, pdf_document, page_index):
+        native_text = self.extract_native_text(pdf_page)
+
+        if len(native_text) >= 50:
+            return ExtractedPage(
+                page_number=page_index + 1,
+                method="pypdf",
+                text=native_text,
+            )
+
+        ocr_text, blocks = self.extract_ocr_text(
+            pdf_document,
+            page_index,
+        )
+
+        return ExtractedPage(
+            page_number=page_index + 1,
+            method="rapidocr",
+            text=ocr_text,
+            blocks=blocks,
+        )
+
+
+    def extract_document(self, file_path):
+        file_path = Path(file_path)
+
+        if not file_path.exists():
+            raise FileNotFoundError(
+                f"PDF file not found: {file_path}"
+            )
+
+        reader = PdfReader(str(file_path))
+        pdf_document = pdfium.PdfDocument(str(file_path))
+
+        pages = []
+
+        try:
+            for page_index, pdf_page in enumerate(reader.pages):
+                extracted_page = self.extract_page(
+                    pdf_page,
+                    pdf_document,
+                    page_index,
+                )
+
+                pages.append(extracted_page)
+
+        finally:
+            pdf_document.close()
+
+        return ExtractedDocument(
+            source_file=file_path.name,
+            pages=pages,
+        )
